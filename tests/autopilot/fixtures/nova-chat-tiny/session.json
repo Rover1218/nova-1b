@@ -1,0 +1,18 @@
+{
+  "start_step": 6,
+  "end_step": 12,
+  "stop_reason": "max_steps",
+  "saved": true,
+  "hours": 0.007,
+  "config_hash": "f048a4c2f74b9875",
+  "data_offset": 0,
+  "init_from": null,
+  "model": "nova-tiny",
+  "devices": 8,
+  "started_at": "2026-10-16T17:12:07+00:00",
+  "finished_at": "2026-10-16T17:12:33+00:00",
+  "best": {
+    "step": 12,
+    "val_loss": 4.949976110203381
+  }
+}

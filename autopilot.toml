@@ -1,0 +1,49 @@
+# Autopilot settings (docs/08-automation.md).
+# Changing a value changes only what autopilot does next; it never changes a run that is already going.
+username = "your-kaggle-name"
+dry_run = true          # true: decide and report, push nothing; false: live
+weekly_summary = true
+
+[quota]                 # Kaggle weekly quota; resets Saturday 00:00 UTC (05:30 IST)
+gpu_hours = 30.0
+tpu_hours = 20.0
+margin_hours = 1.0
+reset_weekday = 5       # Monday = 0 ... Saturday = 5
+reset_hour_utc = 0
+fill_in = true          # hours too few for a full session start a shorter one instead of expiring at the reset
+
+[qwen]
+teacher = "Qwen/Qwen3.5-9B@c202236235762e1c871ad0ccb60c8ee5ba337b9a"
+candidates = [
+    "Qwen/Qwen3.5-9B@c202236235762e1c871ad0ccb60c8ee5ba337b9a",
+    "Qwen/Qwen3-8B@b968826d9c46dd6066d109eabc6255188de91218",
+]
+total = 168500
+shard_size = 500
+text_only = true
+session_hours = 8.5     # GPU quota one writing session uses
+probe_session_hours = 1.0
+probe_hours_arg = 0.05  # --hours for a probe: the session writes exactly one shard
+fill_min_hours = 2.0    # a fill-in writing session needs at least this many quota hours (start-up + 3 shards)
+fill_overhead_hours = 0.5  # start-up and saving around the --hours of writing
+chat_kept_min = 0.90
+code_kept_min = 0.20
+code_kept_max = 0.60
+code_share_min = 0.53   # code share of kept characters (about 2 points below the share of tokens)
+code_share_max = 0.73
+language_kept_min = 0.05
+language_min_rows = 10
+
+[nova]
+config_hash = "71a029af02589d2b"
+total_steps = 65000
+session_hours = 8.75    # TPU quota one session uses
+probe_budget_hours = 1.0
+probe_session_hours = 1.4  # probe_budget_hours + fill_overhead_hours (v3 took 1.11 h; 1.5 kept a week's last 1.43 h idle)
+fill_min_hours = 1.8    # a fill-in training session needs at least this many quota hours (~700 steps; 2.5 left a week's last 1.9 h idle)
+fill_overhead_hours = 0.4  # install, compile and checkpoint save around the training time budget
+min_steps_warn = 1500
+min_steps_pause = 300
+min_steps_probe = 100
+loss_rise = 0.1
+val_rise = 0.05

@@ -1,0 +1,13 @@
+{
+  "start_step": 300,
+  "end_step": 477,
+  "stop_reason": "time_budget",
+  "saved": true,
+  "hours": 0.592,
+  "config_hash": "71a029af02589d2b",
+  "data_offset": 0,
+  "model": "nova-1b",
+  "devices": 8,
+  "started_at": "2026-10-15T00:43:35+00:00",
+  "finished_at": "2026-10-15T01:19:08+00:00"
+}

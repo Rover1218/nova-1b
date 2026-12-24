@@ -1,0 +1,101 @@
+name: Autopilot
+
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "What autopilot should do"
+        type: choice
+        default: refresh
+        options:
+          - refresh
+          - pretraining-continue
+          - pretraining-retry-new-data
+          - pretraining-roll-back-one
+          - pretraining-finish-early
+          - qwen-continue
+          - qwen-recheck
+          - qwen-stop-and-finish
+          - qwen-approve-data
+          - fine-tuning-continue
+          - fine-tuning-without-qwen
+          - deploy-pretraining
+          - deploy-qwen
+          - quota-used
+      hours:
+        description: "quota-used only: hours used outside autopilot this week"
+        type: string
+        default: "0"
+      accelerator:
+        description: "quota-used only: which quota"
+        type: choice
+        default: tpu
+        options:
+          - tpu
+          - gpu
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: autopilot
+  cancel-in-progress: false
+
+jobs:
+  autopilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      ACTION: ${{ inputs.action || 'refresh' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/checkout@v4
+        with:
+          ref: autopilot-state
+          path: autopilot-state
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install
+        run: |
+          if [[ "$ACTION" == deploy-* ]]; then
+            pip install -q -e ".[dev,nova,distill,autopilot]"
+          else
+            pip install -q -e ".[autopilot]"
+          fi
+      - name: Run autopilot
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+          HOURS: ${{ inputs.hours }}
+          ACCELERATOR: ${{ inputs.accelerator }}
+        run: |
+          case "$ACTION" in
+            refresh) python -m autopilot --github step ;;
+            deploy-pretraining) python -m autopilot --github deploy pretraining ;;
+            deploy-qwen) python -m autopilot --github deploy qwen ;;
+            quota-used) python -m autopilot --github quota-used "$HOURS" "$ACCELERATOR" ;;
+            *) python -m autopilot --github button "$ACTION" ;;
+          esac
+      - name: Save state
+        if: always()
+        run: |
+          cd autopilot-state
+          git config user.name "autopilot"
+          git config user.email "autopilot@users.noreply.github.com"
+          git add state.json
+          git diff --cached --quiet && exit 0
+          git commit -q -m "autopilot: $ACTION"
+          for attempt in 1 2 3; do
+            git push -q && exit 0
+            sleep 10
+            git pull -q --rebase || true
+          done
+          echo "::error::could not save autopilot's state after 3 attempts; check the autopilot-state branch"
+          exit 1
