@@ -5,6 +5,8 @@ model as a GGUF file, which can also be quantized: stored with fewer bits per nu
 
 Ready to download: [Llama-Nova-1B-Chat-GGUF](https://huggingface.co/nvikou/Llama-Nova-1B-Chat-GGUF) (Q4_K_M, 0.60 GB). To make the files yourself, read on.
 
+GGUF conversion and guide by [Vikou C Nelson](https://github.com/nvikou).
+
 ## Convert
 
 ```bash

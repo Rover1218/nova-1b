@@ -118,7 +118,7 @@ print(tokenizer.decode(output[0, inputs["input_ids"].shape[1]:], skip_special_to
 Nova is a standard `LlamaForCausalLM`, so tools that run Llama models can usually run it too. It reads at most 4,096
 tokens, its answer included.
 
-To run it without a GPU, in a browser or on a phone, [download the GGUF file](https://huggingface.co/nvikou/Llama-Nova-1B-Chat-GGUF) (0.60 GB instead of 1.94 GB) or [convert it yourself](docs/gguf.md).
+To run it without a GPU, in a browser or on a phone, [convert it to GGUF yourself](docs/gguf.md) (0.60 GB instead of 1.94 GB).
 
 ## The model
 
